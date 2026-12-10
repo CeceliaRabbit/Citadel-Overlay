@@ -8,7 +8,7 @@ For Minecraft 1.21.11. Needs Java 21 and Fabric API.
 
 In `/ctf` or `/cta`, placing a block does one blind left click so that `/cti` reports it. **It can hit players or mobs, or break blocks you're aiming at.**
 
-Turn on combat mode (`/ctio combat`) in any fight or when others are close. Auto-clickers can be bannable, so check with CivMC staff before using it. Use at your own risk.
+Turn on combat mode (`/ctio combat`) in any fight or when others are close. 
 
 ## Install
 
