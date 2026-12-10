@@ -1,21 +1,51 @@
-# CTI Overlay (Fabric, 1.21.11)
+# CTI Overlay
 
-Marks blocks (material icon and group name) using your own Citadel `/cti` replies.
+A Fabric mod for CivMC that marks blocks with their reinforcement material and NameLayer group, using Citadel's replies to your own clicks. Works even if Interpol hides those replies.
 
-Build: `./gradlew build`, jar in `build/libs/`.
+For Minecraft 1.21.11. Needs Java 21 and Fabric API.
 
-Controls: `/ctio toggle`, `/ctio verbose` (material, health and age on markers), `/ctio clear` (markers), `/ctio clear <r>` or `<x> <y> <z>` (cuboid around you), `/ctio undo` (last clear), `/ctio purge confirm` (markers and history), `/ctio range <4-128>`, `/ctio textrange <0-128>`,
-`/ctio color <group|default> <#rrggbb|name|reset>`; toggle and clear keys are unbound by default.
-Config: `config/cti-overlay/config.json`. Readings: `config/cti-overlay/cti.db` (SQLite; `blocks` is the
-current state, `replies` the full history).
+## ⚠️ Read first: auto-click is on by default
 
-A successful new `/ctr` or `/ctf` sends no message, so it is not recorded until you `/cti` the block.
+In `/ctf` or `/cta`, placing a block does one blind left click so that `/cti` reports it. **It can hit players or mobs, or break blocks you're aiming at.**
 
-Limits, to stay within CivMC rules (keep them):
-- depth tested, never drawn through walls;
-- fed only by server system messages; never sends commands;
-- one automatic action: outside combat mode (`/ctio combat`), one blind left click after you use up a
-  block in `/ctf` or `/cta` mode. It can break one-hit blocks you are aiming at. It attacks an entity
-  you are aiming at. Only combat mode stops it in a fight;
-- never reads what is under the crosshair, or anything else about blocks in the world;
-- every reading shows its age.
+Turn on combat mode (`/ctio combat`) in any fight or when others are close. Auto-clickers can be bannable, so check with CivMC staff before using it. Use at your own risk.
+
+## Install
+
+1. Build with `./gradlew build`.
+2. Copy the jar from `build/libs/` into your `mods` folder.
+
+## Use
+
+- Turn on `/cti` and click blocks to mark them.
+- `/ctr` changes to existing reinforcements also update markers.
+- After a server restart, or after first installing, run `/ctf` or `/cta` again so the mod knows your mode.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/ctio toggle` | markers on/off |
+| `/ctio verbose` | show material, health and reading age |
+| `/ctio combat` | stop or start the auto-click |
+| `/ctio color <group\|default> <color\|reset>` | set group colours |
+| `/ctio range <n>` | how far markers show (default 32) |
+| `/ctio textrange <n>` | how far text shows (default 12) |
+| `/ctio clear` | remove all markers |
+| `/ctio clear <r>` or `<x> <y> <z>` | remove nearby markers |
+| `/ctio undo` | undo the last clear |
+| `/ctio purge confirm` | **permanently** delete this server's markers and history |
+
+Keys for toggle, verbose, combat and clear are under Controls → Miscellaneous (unbound by default).
+
+## Know this
+
+- Markers show the last reply, so they can be out of date.
+- Trapdoors, buttons and other partial blocks can look like their markers are floating.
+- Readings are saved in `config/cti-overlay/`. It's a map of reinforcements, so **don't share it**.
+
+## What it does and doesn't read
+
+- Markers come from server messages, drawn only where not hidden behind blocks.
+- It doesn't read block types or what's under your crosshair.
+- Apart from the auto-click, it never clicks or sends commands for you.
