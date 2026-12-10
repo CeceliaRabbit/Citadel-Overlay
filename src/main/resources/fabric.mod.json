@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "cti-overlay",
+  "version": "0.11.0",
+  "name": "CTI Overlay",
+  "description": "Marks blocks with their reinforcement material and NameLayer group, from your Citadel /cti replies.",
+  "environment": "client",
+  "entrypoints": { "client": ["ctioverlay.CtiOverlay"] },
+  "mixins": ["cti-overlay.mixins.json"],
+  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.18.4", "fabric-api": "*" }
+}
