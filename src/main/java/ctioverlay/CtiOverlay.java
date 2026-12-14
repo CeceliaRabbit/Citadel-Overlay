@@ -1,6 +1,5 @@
 package ctioverlay;
 
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.Set;
 import java.util.TreeSet;
@@ -63,10 +62,6 @@ public final class CtiOverlay implements ClientModInitializer {
         int textRange = 12;
         /** Also write material, health and age on markers within textRange. */
         boolean verbose;
-        /** While true, the mod never clicks for you. */
-        boolean combat;
-        /** Last reinforcing mode the server announced. */
-        boolean fortifying;
         /** Group name to "#rrggbb". */
         Map<String, String> colors = new HashMap<>();
         /** "#rrggbb" for groups not listed above; null gives each a colour from its name. */
@@ -94,20 +89,15 @@ public final class CtiOverlay implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         loadConfig();
-        AutoCheck.fortifying = config.fortifying;
 
         KeyMapping toggle = key("key.cti-overlay.toggle");
         KeyMapping clear = key("key.cti-overlay.clear");
         KeyMapping verbose = key("key.cti-overlay.verbose");
-        KeyMapping combat = key("key.cti-overlay.combat");
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoCheck.reset());
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (toggle.consumeClick()) toggle();
             while (clear.consumeClick()) clear();
             while (verbose.consumeClick()) toggleVerbose();
-            while (combat.consumeClick()) toggleCombat();
-            AutoCheck.tick(mc, config.combat);
             if (++ticks % 40 == 0 && store != null && mc.level != null && mc.player != null) {
                 BlockPos at = mc.player.blockPosition();
                 store.keepOnly(dimension(mc), at.getX() >> 4, at.getZ() >> 4, columnRadius() + 2);
@@ -157,7 +147,6 @@ public final class CtiOverlay implements ClientModInitializer {
                         return 1;
                     })))
                 .then(ClientCommandManager.literal("verbose").executes(c -> { toggleVerbose(); return 1; }))
-                .then(ClientCommandManager.literal("combat").executes(c -> { toggleCombat(); return 1; }))
                 .then(ClientCommandManager.literal("color")
                     .then(ClientCommandManager.argument("group", StringArgumentType.string())
                         .suggests((c, builder) -> SharedSuggestionProvider.suggest(knownGroups(), builder))
@@ -183,11 +172,6 @@ public final class CtiOverlay implements ClientModInitializer {
         Store current = store();
         if (current == null || mc.level == null) return;
         String line = ChatFormatting.stripFormatting(message.getString());
-        AutoCheck.onServerLine(line);
-        if (config.fortifying != AutoCheck.fortifying) {
-            config.fortifying = AutoCheck.fortifying;
-            saveConfig();
-        }
         Reply reply = Reply.parse(line, hover(message));
         if (reply != null) current.apply(dimension(mc), reply, System.currentTimeMillis());
     }
@@ -451,12 +435,6 @@ public final class CtiOverlay implements ClientModInitializer {
         config.verbose = !config.verbose;
         saveConfig();
         say("Verbose mode " + (config.verbose ? "on" : "off"));
-    }
-
-    private static void toggleCombat() {
-        config.combat = !config.combat;
-        saveConfig();
-        say(config.combat ? "Combat mode ON: no automatic clicks" : "Combat mode off: /ctf placements are checked");
     }
 
     private static void clear() {
