@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cti-overlay",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "name": "CTI Overlay",
   "description": "Marks blocks with their reinforcement material and NameLayer group, from your Citadel /cti replies.",
   "environment": "client",
